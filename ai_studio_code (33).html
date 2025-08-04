@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieFlix</title>
+    <style>
+        /* Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        /* General Body Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #141414;
+            color: #ffffff;
+            margin: 0;
+            padding: 0 4%;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #E50914; /* Netflix Red */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        /* Search Bar Styles */
+        .search-container {
+            width: 30%;
+            position: relative;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 10px 15px;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #222;
+            color: #fff;
+        }
+
+        #search-input::placeholder {
+            color: #888;
+        }
+        
+        /* Main Content Styling */
+        main {
+            padding: 20px 0;
+        }
+
+        /* Ad Banner Styles */
+        .ad-banner, .native-ad-container {
+            margin: 25px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Movie Category (Row) Styles */
+        .movie-category {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .movies-row {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 20px;
+            gap: 15px;
+        }
+        
+        .movies-row::-webkit-scrollbar {
+            display: none;
+        }
+        .movies-row {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Movie Poster Styles (Applied to the 'a' tag) */
+        .movie-poster {
+            flex-shrink: 0;
+            width: 180px;
+            border-radius: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .movie-poster:hover {
+            transform: scale(1.08);
+            z-index: 10;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background-color: #333;
+        }
+        
+        #search-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .loader {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 40px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Social Bar Ads Script -->
+    <script type='text/javascript' src='//pl27344173.profitableratecpm.com/31/61/cb/3161cbfe15175297c941ab064ba24c78.js'></script>
+
+    <header class="header">
+        <div class="logo">MovieFlix</div>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search movies or series...">
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- Native Banner Ad Container -->
+        <div class="native-ad-container">
+            <script async="async" data-cfasync="false" src="//pl27344169.profitableratecpm.com/55fa6a85ff7d8e49844318d90d8ae7f1/invoke.js"></script>
+            <div id="container-55fa6a85ff7d8e49844318d90d8ae7f1"></div>
+        </div>
+        
+        <div id="loader" class="loader">Loading...</div>
+    </main>
+    
+    <script>
+        const API_BASE_URL = 'https://rest.imdbapi.dev';
+        const IMAGE_PROXY = 'https://images.weserv.nl/?url=';
+        const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/180x270.png?text=Loading...';
+        const DIRECT_LINK_URL = 'https://www.profitableratecpm.com/mzx52gs2?key=e9b81e428e7f8d7d8a2f83a4b03b4fc0';
+
+        const mainContent = document.getElementById('main-content');
+        const searchInput = document.getElementById('search-input');
+        const loader = document.getElementById('loader');
+
+        // Total Four Categories
+        const categories = {
+            "Popular Action": [ "tt15354916", "tt12844910", "tt13751694", "tt7430722", "tt8178634", "tt18271806", "tt10698680", "tt12198086" ],
+            "Top Comedies": [ "tt1187043", "tt8108202", "tt7722270", "tt21867116", "tt6967980", "tt15531018", "tt0374887", "tt0109117" ],
+            "Top Thrillers": [ "tt2181746", "tt4430212", "tt1787988", "tt1280558", "tt8108198", "tt8130968", "tt4849438", "tt0476536" ],
+            "Best of Romance": [ "tt0112870", "tt1093370", "tt2178470", "tt0420332", "tt0347304", "tt2082197", "tt0248126", "tt3495018" ]
+        };
+        
+        // Function to create a standard Banner Ad
+        const createBannerAd = () => {
+            const bannerContainer = document.createElement('div');
+            bannerContainer.className = 'ad-banner';
+
+            const script1 = document.createElement('script');
+            script1.type = 'text/javascript';
+            script1.innerHTML = `
+                atOptions = {
+                    'key' : 'b956b01d9d8c643cecbad56638c051bb',
+                    'format' : 'iframe',
+                    'height' : 90,
+                    'width' : 728,
+                    'params' : {}
+                };
+            `;
+            const script2 = document.createElement('script');
+            script2.type = 'text/javascript';
+            script2.src = '//www.highperformanceformat.com/b956b01d9d8c643cecbad56638c051bb/invoke.js';
+            bannerContainer.appendChild(script1);
+            bannerContainer.appendChild(script2);
+            return bannerContainer;
+        };
+
+        const showLoader = (show) => {
+            loader.style.display = show ? 'block' : 'none';
+        };
+        
+        const createMovieCategory = async (title, movieIds) => {
+            // Add top banner ad
+            mainContent.insertBefore(createBannerAd(), loader);
+            
+            const categorySection = document.createElement('section');
+            categorySection.className = 'movie-category';
+            categorySection.innerHTML = `<h2 class="category-title">${title}</h2>`;
+
+            const moviesRow = document.createElement('div');
+            moviesRow.className = 'movies-row';
+            categorySection.appendChild(moviesRow);
+            mainContent.insertBefore(categorySection, loader);
+            
+            const url = `${API_BASE_URL}/v2/titles:batch_get?title_ids=${movieIds.join('&title_ids=')}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.titles) {
+                    moviesRow.innerHTML = ''; 
+                    data.titles.forEach(movie => {
+                        let posterUrl = movie.primary_image ? `${IMAGE_PROXY}${encodeURIComponent(movie.primary_image.url)}` : PLACEHOLDER_IMAGE;
+                        
+                        const posterLink = document.createElement('a');
+                        posterLink.href = DIRECT_LINK_URL;
+                        posterLink.target = '_blank';
+                        posterLink.className = 'movie-poster';
+                        posterLink.innerHTML = `<img src="${posterUrl}" alt="${movie.primary_title}" onerror="this.src='${PLACEHOLDER_IMAGE}';">`;
+                        moviesRow.appendChild(posterLink);
+                    });
+                }
+            } catch (error) {
+                console.error(`Error fetching category ${title}:`, error);
+                moviesRow.innerHTML = `<p>Could not load this category.</p>`;
+            }
+            
+            // Add bottom banner ad
+            mainContent.insertBefore(createBannerAd(), loader);
+        };
+
+        const loadAllCategories = async () => {
+            // Clear only movie categories and banner ads, not native ad
+            const elementsToRemove = mainContent.querySelectorAll('.movie-category, .ad-banner');
+            elementsToRemove.forEach(el => el.remove());
+            
+            showLoader(true);
+            
+            for (const [title, ids] of Object.entries(categories)) {
+                await createMovieCategory(title, ids);
+            }
+
+            showLoader(false);
+        };
+
+        const handleSearch = async (query) => {
+            if (!query || query.length < 3) {
+                if (!query) {
+                    const elementsToRemove = mainContent.querySelectorAll('.movie-category, .ad-banner');
+                    elementsToRemove.forEach(el => el.remove());
+                    loadAllCategories();
+                }
+                return;
+            }
+
+            showLoader(true);
+            const elementsToRemove = mainContent.querySelectorAll('.movie-category, .ad-banner');
+            elementsToRemove.forEach(el => el.remove());
+            
+            const url = `${API_BASE_URL}/v2/search/titles?query=${encodeURIComponent(query)}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                const searchSection = document.createElement('section');
+                searchSection.className = 'movie-category';
+                searchSection.innerHTML = `<h2 class="category-title">Search Results for "${query}"</h2>`;
+                
+                const resultsGrid = document.createElement('div');
+                resultsGrid.id = 'search-results';
+
+                if (data.titles && data.titles.length > 0) {
+                    data.titles.forEach(movie => {
+                        let posterUrl = movie.primary_image ? `${IMAGE_PROXY}${encodeURIComponent(movie.primary_image.url)}` : PLACEHOLDER_IMAGE;
+                        
+                        const posterLink = document.createElement('a');
+                        posterLink.href = DIRECT_LINK_URL;
+                        posterLink.target = '_blank';
+                        posterLink.className = 'movie-poster';
+                        posterLink.innerHTML = `<img src="${posterUrl}" alt="${movie.primary_title}" onerror="this.src='${PLACEHOLDER_IMAGE}';">`;
+                        resultsGrid.appendChild(posterLink);
+                    });
+                } else {
+                    resultsGrid.innerHTML = `<p>No results found.</p>`;
+                }
+                searchSection.appendChild(resultsGrid);
+                mainContent.insertBefore(searchSection, loader);
+
+            } catch (error) {
+                console.error("Search error:", error);
+                mainContent.insertBefore(document.createElement('p').innerText = 'Search failed. Please try again.', loader);
+            } finally {
+                showLoader(false);
+            }
+        };
+
+        searchInput.addEventListener('input', (e) => {
+            handleSearch(e.target.value.trim());
+        });
+
+        document.addEventListener('DOMContentLoaded', loadAllCategories);
+    </script>
+</body>
+</html>
